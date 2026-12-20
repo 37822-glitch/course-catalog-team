@@ -8,15 +8,15 @@ Forma is a video course catalog built from the Advanced Web Technologies Lab 9 p
 
 ## Local launch
 
-Use Docker Compose v2 or later with ports 3000 and 8000 free. For the offline distribution, run these commands from the directory containing the supplied Git bundle. From an unpacked source archive, open its root and start with the second line.
+Use Docker Compose v2 or later with ports 3000 and 8000 free. From an unpacked source archive, open its root and start with the second line.
 
 ```sh
-git clone -b final/courses ./course-catalog-team.bundle course-catalog-team && cd course-catalog-team
+git clone -b final/courses https://github.com/37822-glitch/course-catalog-team.git course-catalog-team && cd course-catalog-team
 cp .env.example .env
 docker compose up --build
 ```
 
-When using GitHub, substitute the reviewed repository URL for the bundle path. The badge points to the planned GitHub location. Its status requires a published repository and a workflow run. The local branch containing the project is `final/courses`.
+The complete project is on `final/courses` pending independent team review. For offline installation substitute the local Git bundle path for the repository URL.
 
 Open [Forma](http://localhost:3000/courses) in Chrome. Use the exact hostname `localhost` for both services. The browser origin, session and WebSocket checks depend on it. [REST documentation](http://localhost:8000/docs), [GraphQL](http://localhost:8000/graphql) and the [health endpoint](http://localhost:8000/health) are available locally.
 
@@ -69,7 +69,7 @@ Mock mode is deterministic and needs no key. In `.env` select `AI_MODE=live` and
 
 ## Public deployment
 
-**Public HTTPS address pending.** [Deployment instructions](docs/DEPLOYMENT.md) cover a separate production stack, TLS, production credentials, disks and verification. Local demo passwords are disabled in production.
+The temporary HTTPS demonstration runs on an isolated production stack. The repository’s About section lists the current link while the tunnel is active. The local demo credentials do not grant access there. Register a separate student account to try the public site. [Deployment instructions](docs/DEPLOYMENT.md) cover a separate production stack, TLS, production credentials, disks and verification.
 
 ## Defense materials
 
