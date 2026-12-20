@@ -1,0 +1,2 @@
+# Local Python modules live beside main.py in both Compose and the test runner.
+src = ["."]
