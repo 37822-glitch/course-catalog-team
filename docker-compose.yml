@@ -1,0 +1,62 @@
+name: forma-courses
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: catalog
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      ENV: ${ENV:?Set ENV}
+    entrypoint: ["/bin/sh", "/bootstrap-db.sh"]
+    volumes:
+      - postgres:/var/lib/postgresql
+      - credentials:/run/catalog
+      - ./bootstrap-db.sh:/bootstrap-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U catalog -d catalog"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  api:
+    build: ./api
+    env_file: .env
+    environment:
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-50}
+    volumes:
+      - videos:${VIDEO_DIR:-/data/videos}
+      - credentials:/run/catalog:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["8000:8000"]
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health',timeout=3)"]
+      interval: 4s
+      timeout: 4s
+      retries: 30
+      start_period: 15s
+  web:
+    build:
+      context: ./web
+      args:
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Set public API origin}
+        NEXT_PUBLIC_WS_URL: ${NEXT_PUBLIC_WS_URL:?Set browser websocket URL}
+    environment:
+      API_URL: ${API_URL:?Set API_URL}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?Set FRONTEND_ORIGIN}
+      ACCESS_TOKEN_MINUTES: ${ACCESS_TOKEN_MINUTES:-15}
+      MAX_VIDEO_MB: ${MAX_VIDEO_MB:-50}
+      ENV: ${ENV:?Set ENV}
+    depends_on:
+      api:
+        condition: service_healthy
+    ports: ["3000:3000"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://127.0.0.1:3000/').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 4s
+      retries: 25
+volumes:
+  postgres:
+  credentials:
+  videos:

@@ -1,0 +1,14 @@
+.env*
+.git
+.venv
+__pycache__
+**/__pycache__
+*.pyc
+node_modules
+.next
+*.tsbuildinfo
+output
+.playwright-cli
+.ruff_cache
+tests
+*.pem

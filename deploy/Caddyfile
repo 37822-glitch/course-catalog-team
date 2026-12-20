@@ -1,0 +1,8 @@
+{$FRONTEND_ORIGIN} {
+	reverse_proxy web:3000
+}
+
+{$NEXT_PUBLIC_API_URL} {
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy api:8000
+}

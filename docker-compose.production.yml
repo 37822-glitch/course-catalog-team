@@ -1,0 +1,30 @@
+services:
+  db:
+    environment:
+      ENV: production
+  web:
+    ports: !override []
+    environment:
+      ENV: production
+  api:
+    ports: !override []
+    environment:
+      ENV: production
+      GRAPHQL_INTROSPECTION: "false"
+  gateway:
+    image: caddy:2.10.2-alpine
+    restart: unless-stopped
+    environment:
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:?Set web HTTPS origin}
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:?Set API HTTPS origin}
+    ports: ["80:80", "443:443"]
+    depends_on:
+      web:
+        condition: service_healthy
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - tls:/data
+      - gateway_config:/config
+volumes:
+  tls:
+  gateway_config:
