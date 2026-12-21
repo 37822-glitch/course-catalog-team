@@ -78,12 +78,14 @@ def _is_ping(text: str | None) -> bool:
 @router.websocket("/ws")
 async def counters(ws: WebSocket) -> None:
     if ws.headers.get("origin") not in settings.origins:
-        log.warning("WebSocket denied (403) invalid origin")
+        log.warning("WebSocket denied status=403 actor=guest reason=invalid_origin")
         await ws.close(code=4401)
         return
     entry = _tickets.pop(ws.query_params.get("ticket", ""), None)
     if not entry or entry[1] <= monotonic():
-        log.warning("WebSocket denied (403) missing or expired ticket")
+        log.warning(
+            "WebSocket denied status=403 actor=guest reason=missing_or_expired_ticket"
+        )
         await ws.close(code=4401)
         return
 
