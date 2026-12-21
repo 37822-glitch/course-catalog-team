@@ -1,12 +1,33 @@
 "use client";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { ArrowUpRight, Menu, X, Sparkles, ChevronDown } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { User } from "@/lib/shared";
-export default function Header({ user }: { user: User | null }) {
+export default function Header({
+  user: viewer,
+  expiresAt,
+}: {
+  user: User | null;
+  expiresAt: number | null;
+}) {
   const path = usePathname();
+  const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [expiredAt, setExpiredAt] = useState<number>();
+  useEffect(() => {
+    if (expiresAt === null) return;
+    const timer = setTimeout(() => setExpiredAt(expiresAt), expiresAt - Date.now());
+    return () => clearTimeout(timer);
+  }, [expiresAt]);
+  // Both auth pages redirect signed-in users. A retained layout can still
+  // have the old viewer after expiry, so hide it and refresh the layout.
+  const authPage = path === "/login" || path === "/register";
+  const user = authPage || expiredAt === expiresAt ? null : viewer;
+  useEffect(() => {
+    if (authPage && viewer) router.refresh();
+  }, [authPage, viewer, router]);
+
   const links =
     user?.role === "admin"
       ? [

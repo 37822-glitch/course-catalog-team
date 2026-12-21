@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/header";
 import { viewer } from "@/lib/dal";
+import { sessionExpiry } from "@/lib/session";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -15,13 +16,14 @@ export default async function Layout({
   children: React.ReactNode;
 }) {
   const user = await viewer().catch(() => null);
+  const expiresAt = user ? await sessionExpiry() : null;
   return (
     <html lang="en">
       <body>
         <a className="skip" href="#content">
           Skip to content
         </a>
-        <Header user={user} />
+        <Header user={user} expiresAt={expiresAt} />
         <main id="content" className="wrap">
           {children}
         </main>
