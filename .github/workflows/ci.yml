@@ -1,0 +1,38 @@
+name: Verify
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  stack:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      MAX_VIDEO_MB: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: python -m pip install ruff -r requirements-check.txt
+      - run: ruff check api
+      - run: npm ci --prefix web
+      - run: npm run lint --prefix web
+      - run: npm test --prefix web
+      - run: npm run build --prefix web
+      - run: cp .env.example .env
+      - run: docker compose up --build --wait
+      - run: docker compose exec -T api alembic check
+      - run: docker compose run --rm -v "$PWD/api/tests:/app/tests:ro" api python -m unittest discover -s tests
+      - run: python check_all.py
+      - if: failure()
+        run: docker compose logs --tail 80
+      - if: always()
+        run: docker compose down -v
