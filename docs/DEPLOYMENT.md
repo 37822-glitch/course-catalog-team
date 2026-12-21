@@ -1,5 +1,11 @@
 # Deploying Forma on a Docker host
 
+## Live deployment
+
+The [public catalog](https://asyncmesh.net/courses) and [API health check](https://api.asyncmesh.net/health) use Let's Encrypt certificates. The existing Caddy instance on the VPS forwards requests to the isolated Forma web and API containers. It also handles `wss://api.asyncmesh.net/ws` and redirects `www` to the primary domain. PostgreSQL and lesson videos use separate persistent volumes. On this shared host, keep the existing gateway in place and use the host-specific Compose override.
+
+## New host with a dedicated gateway
+
 Use a separate Docker Compose project and fresh volumes for production. The provided overlay exposes only ports 80 and 443 through Caddy. Caddy routes two hostnames to the web and API services and proxies the WebSocket upgrade on the API host. It stores TLS state in a named volume. Caddy is used for automatic certificates and streamed reverse proxying, so Node and Python can remain private on the Compose network.
 
 1. Provide two public DNS records pointing to a host with persistent storage and open inbound TCP 80 and 443. Install Docker and Compose supporting the `!override` tag (v2.24.4 or later).
@@ -20,5 +26,3 @@ docker compose exec api alembic check
 6. Sign in as the production administrator. Create a course and upload a lesson. Verify registration, browser seeking, progress and live counters from a separate account. Restart with `docker compose down` followed by `docker compose up -d --wait` and verify the same video and progress. Take coordinated backups of the database and videos before upgrades.
 7. Caddy has no configured request body cap in this setup. Check the actual path through any additional platform proxy with a file near `MAX_VIDEO_MB`, a slow transfer, a Range request and a long-lived WebSocket. Increase external limits and timeouts if necessary. Rebuild web on any public endpoint change.
 8. If enabling live AI, set the secret only on the API and follow the reindex instructions in the README. Confirm the provider budget before sending requests. Publish the verified web URL in the README and submit it with the repository link.
-
-This configuration is prepared for deployment. DNS, certificate issuance, internet reachability, provider access and remote disk persistence require a provisioned host.

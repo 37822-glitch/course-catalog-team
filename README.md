@@ -2,6 +2,8 @@
 
 [![Verify](https://github.com/37822-glitch/course-catalog-team/actions/workflows/ci.yml/badge.svg)](https://github.com/37822-glitch/course-catalog-team/actions/workflows/ci.yml)
 
+[Open the live catalog](https://asyncmesh.net/courses) · [Create a student account](https://asyncmesh.net/register) · [API health](https://api.asyncmesh.net/health)
+
 Forma is a video course catalog built from the Advanced Web Technologies Lab 9 projects. Students discover and save courses, enroll, watch lessons and track progress. Administrators manage courses, upload private videos and review learning activity.
 
 ![Course catalog on desktop](docs/screenshots/catalog.png)
@@ -69,7 +71,7 @@ Mock mode is deterministic and needs no key. In `.env` select `AI_MODE=live` and
 
 ## Public deployment
 
-The temporary HTTPS demonstration runs on an isolated production stack. The repository’s About section lists the current link while the tunnel is active. The local demo credentials do not grant access there. Register a separate student account to try the public site. [Deployment instructions](docs/DEPLOYMENT.md) cover a separate production stack, TLS, production credentials, disks and verification.
+[Forma](https://asyncmesh.net/courses) runs on a VPS with its own PostgreSQL database and video storage. Browse the catalog as a guest or [register](https://asyncmesh.net/register) to enroll, watch lessons and save progress. The demo accounts above work only on the local development stack. The public assistant uses deterministic mock mode. See the [deployment instructions](docs/DEPLOYMENT.md) for configuration and verification.
 
 ## Defense materials
 
