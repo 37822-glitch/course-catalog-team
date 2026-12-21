@@ -1,0 +1,15 @@
+SEC-13 · 2026-12-21T18:23:54Z
+Python 3.13.14 · pip-audit 2.10.1
+Node v24.13.1 · npm 11.8.0
+
+$ pip-audit -r api/requirements.txt
+No known vulnerabilities found
+exit 0
+
+$ npm audit --omit=dev --prefix web
+found 0 vulnerabilities
+exit 0
+
+SHA-256
+edbd2ad4d82b9b34b2db3664d2d983d69ed88d4e13dd1ab308e6f86324c346fb  api/requirements.txt
+504060154ee7f172ba6fe11a54f4bad5343e555a2836155a02d4cd9c550ffb00  web/package-lock.json
