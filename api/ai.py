@@ -114,7 +114,7 @@ def recommend_for(interests: str, courses: list[dict]) -> Suggestions:
             if settings.ai_mode == "mock":
                 result = offline_suggestions(interests, courses)
             else:
-                reply = complete("advisor.md", interests, courses)
+                reply = complete("advisor.md", interests, courses, Suggestions)
                 result = Suggestions.model_validate_json(reply)
             ids = {item.course_id for item in result.recommendations}
             if len(ids) == len(result.recommendations) and ids <= eligible:
@@ -141,16 +141,16 @@ def answer_for(question: str, sources: list[Match], courses: list[dict]) -> Answ
                 sources=sources,
             )
     for _ in range(2):
-        reply = complete("answer.md", question, courses)
+        reply = complete("answer.md", question, courses, GroundedAnswer)
         try:
             result = GroundedAnswer.model_validate_json(reply)
         except ValidationError:
             continue
         # Never trust titles, scores or references from model output.
-        return Answer(
-            answer=result.answer,
-            sources=[match for match in sources if match.course_id in result.sources],
-        )
+        verified = [match for match in sources if match.course_id in result.sources]
+        if not verified:
+            return Answer(answer=NO_MATCH, sources=[])
+        return Answer(answer=result.answer, sources=verified)
     raise bad_response()
 
 
