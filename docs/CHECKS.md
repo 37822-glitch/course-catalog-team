@@ -71,6 +71,12 @@ Gitleaks 8.24.3 при проверке истории пометил выраж
 - SEC-11. В production `/docs`, `/redoc` и `/openapi.json` вернули 404. GraphQL отклонил интроспекцию. Для каждого из четырёх локальных демо-аккаунтов получен 401. Порт PostgreSQL не опубликован. База и видео хранятся в отдельных томах.
 - DEP-05. Через HTTPS и маршрут Next.js передан MP4 ровно 50 МиБ (52 428 800 байт). Загрузка заняла 42,5 секунды и вернула 200. Последние 10 байт вернулись с кодом 206 и заголовком `Content-Range: bytes 52428790-52428799/52428800`. После удаления тестовых объектов в каталоге осталось 12 курсов и 39 уроков. Перезапуск публичного сервера не выполнялся.
 
+### Браузерная проверка на публичном HTTPS-стенде (FR-04, UI-01, SEC-07)
+
+На `https://asyncmesh.net` проверены выход из аккаунта, переход на `/courses/modern-frontend/lessons/1` с редиректом на `/login?next=%2Fcourses%2Fmodern-frontend%2Flessons%2F1` (`Session expired. Log in to continue.`), возврат на урок после повторного входа и отказ от внешнего `next=https://evil.example` с переходом на `/my-courses` ([скриншоты в PR #14](https://github.com/37822-glitch/course-catalog-team/pull/14)).
+
+При ревью без сессии `/account`, `/my-courses` и страница урока вернули HTTP 307 с исходным путём в параметре `next`. Общедоступный каталог `/courses` вернул HTTP 200.
+
 ## Что требует участия команды
 
 Для [#5](https://github.com/37822-glitch/course-catalog-team/issues/5) проверьте слияние [PR #8](https://github.com/37822-glitch/course-catalog-team/pull/8) перед защитой. На защите повторите AI-03 по [инструкции](AI_USE.md#live-verification). Авторские PR участников отражаются в [TEAM.md](TEAM.md) после фактического слияния. Итоги практики 15 нужно приложить к [#7](https://github.com/37822-glitch/course-catalog-team/issues/7) после взаимного ревью и ретроспективы.

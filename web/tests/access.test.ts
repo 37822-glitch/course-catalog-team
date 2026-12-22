@@ -43,6 +43,8 @@ describe("navigation and proxy", () => {
     expect(protectedPath("/courses/sql")).toBe(false);
     expect(protectedPath("/courses/sql/lessons/1")).toBe(true);
     expect(protectedPath("/admin/analytics")).toBe(true);
+    expect(protectedPath("/account")).toBe(true);
+    expect(protectedPath("/my-courses")).toBe(true);
   });
   it("only proxies allowed interactions", () => {
     expect(allowed("PUT", "lessons/12/video")).toBe(true);
