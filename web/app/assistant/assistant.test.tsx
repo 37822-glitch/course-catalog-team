@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, expect, it, vi } from "vitest";
 import Assistant from "./assistant";
@@ -74,4 +74,117 @@ it("preserves interests through an error so the learner can retry", async () => 
   expect(
     screen.getByRole("link", { name: /Python/ }).getAttribute("href"),
   ).toBe("/courses/python");
+});
+
+it("shows loading state and blocks duplicate submissions while pending", async () => {
+  const user = userEvent.setup();
+  let resolveFetch!: (value: Response) => void;
+  const fetchApi = vi.fn(
+    () =>
+      new Promise<Response>((resolve) => {
+        resolveFetch = resolve;
+      }),
+  );
+  vi.stubGlobal("fetch", fetchApi);
+
+  const { container } = render(
+    <Assistant titles={{ "modern-frontend": "Modern Frontend Development" }} />,
+  );
+  const textbox = screen.getByRole("textbox");
+  await user.type(textbox, "React interfaces");
+  expect(fetchApi).not.toHaveBeenCalled();
+
+  const submitButton = screen.getByRole("button", {
+    name: "Get recommendations",
+  });
+  await user.click(submitButton);
+
+  expect(fetchApi).toHaveBeenCalledTimes(1);
+  expect(
+    screen.getByRole("button", { name: /Checking the catalog/ }),
+  ).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Search" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Ask" })).toBeDisabled();
+  expect(textbox).toHaveAttribute("readonly");
+  const form = container.querySelector("form")!;
+  expect(form).toHaveAttribute("aria-busy", "true");
+
+  fireEvent.submit(form);
+  expect(fetchApi).toHaveBeenCalledTimes(1);
+
+  resolveFetch(
+    Response.json({
+      recommendations: [
+        { courseId: "modern-frontend", reason: "Hands-on React projects." },
+      ],
+      mode: "mock",
+      model: "local",
+    }),
+  );
+
+  const link = await screen.findByRole("link", {
+    name: /Modern Frontend Development/,
+  });
+  expect(link.getAttribute("href")).toBe("/courses/modern-frontend");
+  expect(form).toHaveAttribute("aria-busy", "false");
+});
+
+it("shows an empty-state message with catalog link when search returns no matches", async () => {
+  const user = userEvent.setup();
+  const fetchApi = vi.fn().mockResolvedValue(Response.json([]));
+  vi.stubGlobal("fetch", fetchApi);
+
+  render(<Assistant />);
+  await user.click(screen.getByRole("button", { name: "Search" }));
+  await user.type(screen.getByRole("searchbox"), "zzqbmxst{Enter}");
+
+  expect(await screen.findByText(/No courses matched\./)).toBeTruthy();
+  expect(
+    screen.getByRole("link", { name: "browse the catalog" }).getAttribute("href"),
+  ).toBe("/courses");
+});
+
+it("validates short input without calling the API", async () => {
+  const user = userEvent.setup();
+  const fetchApi = vi.fn();
+  vi.stubGlobal("fetch", fetchApi);
+
+  render(<Assistant />);
+  const textbox = screen.getByRole("textbox");
+  await user.type(textbox, "ab");
+  expect(fetchApi).not.toHaveBeenCalled();
+
+  await user.click(screen.getByRole("button", { name: "Get recommendations" }));
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Enter at least 3 characters.",
+  );
+  expect(textbox).toHaveAttribute("aria-invalid", "true");
+  expect(fetchApi).not.toHaveBeenCalled();
+});
+
+it("redirects safely to login when the session expires with 401", async () => {
+  const user = userEvent.setup();
+  const assign = vi.fn();
+  vi.stubGlobal("location", {
+    ...window.location,
+    pathname: "/assistant",
+    assign,
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue(
+        Response.json({ detail: "Unauthorized" }, { status: 401 }),
+      ),
+  );
+
+  render(<Assistant />);
+  await user.type(screen.getByRole("textbox"), "Python backend");
+  await user.click(screen.getByRole("button", { name: "Get recommendations" }));
+
+  expect((await screen.findByRole("alert")).textContent).toContain(
+    "Session expired",
+  );
+  expect(assign).toHaveBeenCalledWith("/login?next=%2Fassistant");
 });
