@@ -1,6 +1,6 @@
 # Forma · Courses
 
-[![Verify](https://github.com/37822-glitch/course-catalog-team/actions/workflows/ci.yml/badge.svg)](https://github.com/37822-glitch/course-catalog-team/actions/workflows/ci.yml)
+[![Verify](https://github.com/37822-glitch/course-catalog-team/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/37822-glitch/course-catalog-team/actions/workflows/ci.yml)
 
 [Open the live catalog](https://asyncmesh.net/courses) · [Create a student account](https://asyncmesh.net/register) · [API health](https://api.asyncmesh.net/health)
 
@@ -13,12 +13,12 @@ Forma is a video course catalog built from the Advanced Web Technologies Lab 9 p
 Use Docker Compose v2 or later with ports 3000 and 8000 free. From an unpacked source archive, open its root and start with the second line.
 
 ```sh
-git clone -b final/courses https://github.com/37822-glitch/course-catalog-team.git course-catalog-team && cd course-catalog-team
+git clone https://github.com/37822-glitch/course-catalog-team.git course-catalog-team && cd course-catalog-team
 cp .env.example .env
 docker compose up --build
 ```
 
-The complete project is on `final/courses` pending independent team review. For offline installation substitute the local Git bundle path for the repository URL.
+The default branch is `main`. [Track assigned issues](https://github.com/37822-glitch/course-catalog-team/issues?q=is%3Aissue) and see the [release checks](docs/CHECKS.md).
 
 Open [Forma](http://localhost:3000/courses) in Chrome. Use the exact hostname `localhost` for both services. The browser origin, session and WebSocket checks depend on it. [REST documentation](http://localhost:8000/docs), [GraphQL](http://localhost:8000/graphql) and the [health endpoint](http://localhost:8000/health) are available locally.
 
@@ -67,7 +67,7 @@ Use Node 24 for the frontend checks. [CI](.github/workflows/ci.yml) runs on pull
 
 `docker compose down` stops the stack but keeps the named volumes. Restart with `docker compose up -d --wait`. Only for an intentionally disposable environment, `docker compose down -v` permanently removes that project's database, videos and generated credentials.
 
-Mock mode is deterministic and needs no key. In `.env` select `AI_MODE=live` and set a server-only `OPENAI_API_KEY` for paid provider requests. Recreate the API with `docker compose up -d --wait api`, then run `docker compose exec api python reindex.py` after changing modes, models or dimensions. In live mode without a key, the catalog remains available and AI requests return 503.
+Mock mode is deterministic and needs no key. In `.env` select `AI_MODE=live` and set a server-only `OPENAI_API_KEY` for paid provider requests. Recreate the API with `docker compose up -d --wait api`, then run `docker compose exec api python reindex.py` after changing modes, models or dimensions. In live mode without a key, the catalog remains available and AI requests return 503. See the [live verification procedure](docs/AI_USE.md#live-verification) before testing with a real provider.
 
 ## Public deployment
 
