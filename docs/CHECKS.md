@@ -33,3 +33,7 @@ Gitleaks 8.24.3 при проверке истории пометил выраж
 | Ассистент | AI-01–07 | В `mock` проверены Recommend, Search, Ask и пустая выдача для `zzqbmxst` в [check_all.py](../check_all.py). `French pastry` используется в демонстрации. Успешная индексация и ответы с действующим ключом в live остаются в [#5](https://github.com/37822-glitch/course-catalog-team/issues/5). [PR #8](https://github.com/37822-glitch/course-catalog-team/pull/8) проверяет ошибку неполного индекса. |
 
 Роли и подтверждения вклада собраны в [TEAM.md](TEAM.md).
+
+### Браузерная проверка на публичном HTTPS-стенде (FR-04, UI-01, SEC-07)
+
+На `https://asyncmesh.net` проверены выход из аккаунта, переход на `/courses/modern-frontend/lessons/1` с редиректом на `/login?next=%2Fcourses%2Fmodern-frontend%2Flessons%2F1` (`Session expired. Log in to continue.`), возврат на урок после повторного входа и отказ от внешнего `next=https://evil.example` с переходом на `/my-courses` (скриншоты в PR #14).
