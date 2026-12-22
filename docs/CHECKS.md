@@ -37,3 +37,13 @@ Gitleaks 8.24.3 при проверке истории пометил выраж
 ### Браузерная проверка на публичном HTTPS-стенде (FR-04, UI-01, SEC-07)
 
 На `https://asyncmesh.net` проверены выход из аккаунта, переход на `/courses/modern-frontend/lessons/1` с редиректом на `/login?next=%2Fcourses%2Fmodern-frontend%2Flessons%2F1` (`Session expired. Log in to continue.`), возврат на урок после повторного входа и отказ от внешнего `next=https://evil.example` с переходом на `/my-courses` (скриншоты в PR #14).
+
+### Фронтенд-тесты состояний AI Assistant и редиректа при 401 (UI-01, UI-05, AI-04, SEC-07)
+
+В [web/app/assistant/assistant.test.tsx](../web/app/assistant/assistant.test.tsx) добавлены проверки:
+- состояние загрузки (`Checking the catalog…`, `aria-busy="true"`, `readOnly`, отключённые кнопки режимов и отправки) и блокировка повторной отправки формы;
+- пустой результат поиска с переходом по ссылке `/courses`;
+- валидация короткого ввода без отправки запросов в API при вводе и при отправке;
+- безопасный редирект `location.assign("/login?next=%2Fassistant")` и сообщение `Session expired` при ответе `401`.
+
+Прогоны: `npm run lint --prefix web` (0 ошибок), `npm test --prefix web` (5 файлов, 35/35 Vitest), `npm run build --prefix web` (production-сборка Next.js и проверка TypeScript без ошибок).
